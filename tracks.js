@@ -1,5 +1,6 @@
 /* Discography data: add, remove, or edit tracks here. */
 window.CS4W_TRACKS = [
+  {date:'2026/11/01',name:'WAHN',ytId:'tWsNSGa7Kf8',platform:'Crepusculum Mortis',likeId:'wahn'},
   {date:'2026/10/29',name:'Spellbound',ytId:'xNn1rVK_zEg',platform:'Dissonant Qualia',likeId:'spellbound'},
   {date:'2026/10/24',name:'Dissonant Qualia',ytId:'zX3n33B8fHU',platform:'Dissonant Qualia',likeId:'dissonantqualia'},
   {date:'2026/08/16',name:'Almisael',ytId:'uAmEKApaX78',likeId:'almisael'},
