@@ -1,10 +1,28 @@
 (() => {
   'use strict';
 
-  // The already-published Works tab mirrors visible rows from the event tab in O:T.
-  const csvUrl = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vR0vsq56OBCKUC-Xjpc32-SBASQVBh2FzqEAAJ-z5WtqN6C-O0qW_WbseEz6iSqBkSPhavNN8c_zxJp/pub?gid=461325405&single=true&output=csv&range=O1:T';
+  // The already-published Works tab mirrors visible rows from the event tab in O:U.
+  const csvUrl = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vR0vsq56OBCKUC-Xjpc32-SBASQVBh2FzqEAAJ-z5WtqN6C-O0qW_WbseEz6iSqBkSPhavNN8c_zxJp/pub?gid=461325405&single=true&output=csv&range=O1:U';
   const list = document.getElementById('event-list');
   const status = document.getElementById('event-status');
+
+  function startBackgroundVideo() {
+    const video = document.querySelector('.page-video');
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    function syncPlayback() {
+      if (reduceMotion.matches) {
+        video.pause();
+        return;
+      }
+      if (!video.getAttribute('src')) video.src = video.dataset.src;
+      video.play().catch(() => {});
+    }
+
+    reduceMotion.addEventListener('change', syncPlayback);
+    window.addEventListener('pageshow', syncPlayback);
+    syncPlayback();
+  }
 
   function parseCsv(csv) {
     const rows = [];
@@ -47,12 +65,14 @@
     const columns = ['visible', 'date', 'name', 'venue', 'description', 'url']
       .map(label => header.indexOf('event_' + label));
     if (columns.some(index => index === -1)) throw new Error('Missing event columns');
+    const imageColumn = header.indexOf('event_image_url');
 
     return rows.map(row => {
       const [visible, date, name, venue, description, url] =
         columns.map(index => (row[index] || '').trim());
       const dateKey = /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : '';
-      return { visible, date, dateKey, name, venue, description, url };
+      const imageUrl = (row[imageColumn] || '').trim();
+      return { visible, date, dateKey, name, venue, description, url, imageUrl };
     }).filter(event => event.visible.toLowerCase() === 'true' && event.name)
       .sort((a, b) => b.dateKey.localeCompare(a.dateKey));
   }
@@ -66,6 +86,19 @@
 
   function eventCard(event) {
     const card = element('article', '', 'event-card');
+    if (URL.canParse(event.imageUrl)) {
+      const url = new URL(event.imageUrl);
+      if (url.protocol === 'https:') {
+        const artwork = element('img', '', 'event-artwork');
+        artwork.alt = '';
+        artwork.loading = 'lazy';
+        artwork.decoding = 'async';
+        artwork.addEventListener('load', () => card.classList.add('has-artwork'), { once: true });
+        artwork.addEventListener('error', () => artwork.remove(), { once: true });
+        artwork.src = url.href;
+        card.append(artwork);
+      }
+    }
     const date = element(event.dateKey ? 'time' : 'div', event.date);
     if (event.dateKey) date.dateTime = event.dateKey;
     if (!event.date) date.setAttribute('aria-hidden', 'true');
@@ -101,5 +134,6 @@
     }
   }
 
+  startBackgroundVideo();
   loadEvents();
 })();

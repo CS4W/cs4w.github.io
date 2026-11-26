@@ -27,9 +27,22 @@
       margin: 0;
       display: flex;
       flex-direction: column;
+      isolation: isolate;
       color: var(--ghost);
       background: radial-gradient(ellipse at 68% 0%, #201831 0%, var(--bg) 54%);
       font-family: "Shippori Mincho", serif;
+    }
+    .page-video {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+      opacity: .22;
+      filter: brightness(.55) saturate(.65);
+      pointer-events: none;
     }
     nav {
       position: sticky;
@@ -73,6 +86,9 @@
     .events { margin-top: 2rem; }
     #event-list { display: grid; gap: 1rem; }
     .event-card {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
       display: grid;
       grid-template-columns: minmax(8rem, 10rem) minmax(0, 1fr);
       gap: .8rem 1.5rem;
@@ -81,6 +97,29 @@
       border-left: 2px solid var(--violet);
       background: rgba(23, 20, 38, .8);
       animation: reveal .72s cubic-bezier(.22, 1, .36, 1) both;
+    }
+    .event-card.has-artwork { min-height: 11rem; align-content: center; }
+    .event-artwork, .event-card.has-artwork::before {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+    .event-artwork {
+      z-index: -2;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: brightness(.42);
+      transition: filter .32s ease;
+    }
+    .event-card.has-artwork::before {
+      content: "";
+      z-index: -1;
+      background: linear-gradient(90deg, rgba(15, 15, 28, .9), rgba(15, 15, 28, .74) 52%, rgba(15, 15, 28, .24));
+    }
+    .event-card:focus-within .event-artwork { filter: brightness(1); }
+    @media (hover: hover) {
+      .event-card:hover .event-artwork { filter: brightness(1); }
     }
     .event-card time { padding-top: .35em; color: var(--violet); font: 500 .88rem "Raleway", sans-serif; letter-spacing: .1em; }
     .event-card h2 { margin: 0; font-size: clamp(1.35rem, 3vw, 1.85rem); }
@@ -97,13 +136,21 @@
       .nav-links a { min-height: 40px; font-size: .62rem; letter-spacing: .1em; }
       main { padding: 3rem 1.2rem 4rem; }
       .event-card { grid-template-columns: 1fr; }
+      .event-card.has-artwork::before {
+        background: linear-gradient(90deg, rgba(15, 15, 28, .9), rgba(15, 15, 28, .58));
+      }
       footer { padding-inline: 1.2rem; }
     }
-    @media (prefers-reduced-motion: reduce) { .event-card { animation: none; } }
+    @media (prefers-reduced-motion: reduce) {
+      .page-video { display: none; }
+      .event-card { animation: none; }
+      .event-artwork { transition: none; }
+    }
   </style>
-  <script defer src="events.js"></script>
+  <script defer src="events.js?v=2"></script>
 </head>
 <body>
+  <video class="page-video" data-src="../haikei_mp4.mp4" muted loop playsinline aria-hidden="true"></video>
   <nav aria-label="メインナビゲーション">
     <a href="../" class="logo"><span aria-hidden="true">✛</span>CS4W</a>
     <ul class="nav-links">
