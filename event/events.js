@@ -1,0 +1,105 @@
+(() => {
+  'use strict';
+
+  // The already-published Works tab mirrors visible rows from the event tab in O:T.
+  const csvUrl = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vR0vsq56OBCKUC-Xjpc32-SBASQVBh2FzqEAAJ-z5WtqN6C-O0qW_WbseEz6iSqBkSPhavNN8c_zxJp/pub?gid=461325405&single=true&output=csv&range=O1:T';
+  const list = document.getElementById('event-list');
+  const status = document.getElementById('event-status');
+
+  function parseCsv(csv) {
+    const rows = [];
+    let row = [];
+    let field = '';
+    let quoted = false;
+
+    for (let i = 0; i < csv.length; i++) {
+      const char = csv[i];
+      if (quoted) {
+        if (char === '"' && csv[i + 1] === '"') {
+          field += '"';
+          i++;
+        } else if (char === '"') {
+          quoted = false;
+        } else {
+          field += char;
+        }
+      } else if (char === '"' && field === '') {
+        quoted = true;
+      } else if (char === ',') {
+        row.push(field);
+        field = '';
+      } else if (char === '\n') {
+        row.push(field.replace(/\r$/, ''));
+        rows.push(row);
+        row = [];
+        field = '';
+      } else {
+        field += char;
+      }
+    }
+    if (row.length || field) rows.push([...row, field]);
+    if (quoted) throw new Error('Incomplete event CSV');
+    return rows;
+  }
+
+  function readEvents(csv) {
+    const [header = [], ...rows] = parseCsv(csv.replace(/^\uFEFF/, ''));
+    const columns = ['visible', 'date', 'name', 'venue', 'description', 'url']
+      .map(label => header.indexOf('event_' + label));
+    if (columns.some(index => index === -1)) throw new Error('Missing event columns');
+
+    return rows.map(row => {
+      const [visible, date, name, venue, description, url] =
+        columns.map(index => (row[index] || '').trim());
+      const dateKey = /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : '';
+      return { visible, date, dateKey, name, venue, description, url };
+    }).filter(event => event.visible.toLowerCase() === 'true' && event.name)
+      .sort((a, b) => b.dateKey.localeCompare(a.dateKey));
+  }
+
+  function element(tag, content, className) {
+    const node = document.createElement(tag);
+    if (content) node.textContent = content;
+    if (className) node.className = className;
+    return node;
+  }
+
+  function eventCard(event) {
+    const card = element('article', '', 'event-card');
+    const date = element(event.dateKey ? 'time' : 'div', event.date);
+    if (event.dateKey) date.dateTime = event.dateKey;
+    if (!event.date) date.setAttribute('aria-hidden', 'true');
+    const details = element('div');
+    details.append(element('h2', event.name));
+    if (event.venue) details.append(element('p', event.venue, 'venue'));
+    if (event.description) details.append(element('p', event.description));
+    if (URL.canParse(event.url)) {
+      const url = new URL(event.url);
+      if (url.protocol === 'https:' || url.protocol === 'http:') {
+        const link = element('a', 'イベント詳細');
+        link.href = url.href;
+        details.append(link);
+      }
+    }
+    card.append(date, details);
+    return card;
+  }
+
+  async function loadEvents() {
+    const url = new URL(csvUrl);
+    url.searchParams.set('_', Date.now());
+    try {
+      const response = await fetch(url, { cache: 'no-store', signal: AbortSignal.timeout(8000) });
+      if (!response.ok) throw new Error('Event CSV returned HTTP ' + response.status);
+      const events = readEvents(await response.text());
+      list.replaceChildren(...events.map(eventCard));
+      status.hidden = events.length > 0;
+      if (!events.length) status.textContent = '掲載中のイベント出演情報はありません。';
+    } catch (error) {
+      console.warn('[events]', error);
+      status.textContent = '出演情報を読み込めませんでした。時間をおいて再読み込みしてください。';
+    }
+  }
+
+  loadEvents();
+})();
