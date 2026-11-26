@@ -5,6 +5,13 @@
   const csvUrl = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vR0vsq56OBCKUC-Xjpc32-SBASQVBh2FzqEAAJ-z5WtqN6C-O0qW_WbseEz6iSqBkSPhavNN8c_zxJp/pub?gid=461325405&single=true&output=csv&range=O1:U';
   const list = document.getElementById('event-list');
   const status = document.getElementById('event-status');
+  const sheetImageId = /^sheet-image:[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/;
+  const artworkObserver = new IntersectionObserver(entries => {
+    entries.filter(entry => entry.isIntersecting).forEach(entry => {
+      artworkObserver.unobserve(entry.target);
+      loadSheetArtwork(entry.target);
+    });
+  }, { rootMargin: '250px' });
 
   function startBackgroundVideo() {
     const video = document.querySelector('.page-video');
@@ -67,12 +74,12 @@
     if (columns.some(index => index === -1)) throw new Error('Missing event columns');
     const imageColumn = header.indexOf('event_image_url');
 
-    return rows.map(row => {
+    return rows.map((row, index) => {
       const [visible, date, name, venue, description, url] =
         columns.map(index => (row[index] || '').trim());
       const dateKey = /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : '';
       const imageUrl = (row[imageColumn] || '').trim();
-      return { visible, date, dateKey, name, venue, description, url, imageUrl };
+      return { visible, date, dateKey, name, venue, description, url, imageUrl, sheetRow: index + 2 };
     }).filter(event => event.visible.toLowerCase() === 'true' && event.name)
       .sort((a, b) => b.dateKey.localeCompare(a.dateKey));
   }
@@ -84,20 +91,45 @@
     return node;
   }
 
+  function addArtwork(card, src) {
+    const artwork = element('img', '', 'event-artwork');
+    artwork.alt = '';
+    artwork.loading = 'lazy';
+    artwork.decoding = 'async';
+    artwork.addEventListener('load', () => card.classList.add('has-artwork'), { once: true });
+    artwork.addEventListener('error', () => artwork.remove(), { once: true });
+    artwork.src = src;
+    card.prepend(artwork);
+  }
+
+  async function loadSheetArtwork(card) {
+    const { imageId, sheetRow } = card.dataset;
+    const url = new URL(csvUrl);
+    url.searchParams.set('range', 'U' + sheetRow + ':Z' + sheetRow);
+    url.searchParams.set('_', imageId);
+    try {
+      const response = await fetch(url, { signal: AbortSignal.timeout(8000) });
+      if (!response.ok) return;
+      const [[id, ...parts] = []] = parseCsv((await response.text()).replace(/^\uFEFF/, ''));
+      if (id !== imageId || parts.some(part => part && !part.startsWith('p'))) return;
+      const jpeg = parts.map(part => part.slice(1)).join('');
+      if (jpeg.length <= 200000 && jpeg.length % 4 === 0 && /^\/9j\/[A-Za-z0-9+/]+={0,2}$/.test(jpeg)) {
+        addArtwork(card, 'data:image/jpeg;base64,' + jpeg);
+      }
+    } catch (error) {
+      console.warn('[event artwork]', error);
+    }
+  }
+
   function eventCard(event) {
     const card = element('article', '', 'event-card');
-    if (URL.canParse(event.imageUrl)) {
+    if (sheetImageId.test(event.imageUrl)) {
+      card.dataset.imageId = event.imageUrl;
+      card.dataset.sheetRow = event.sheetRow;
+      artworkObserver.observe(card);
+    } else if (URL.canParse(event.imageUrl)) {
       const url = new URL(event.imageUrl);
-      if (url.protocol === 'https:') {
-        const artwork = element('img', '', 'event-artwork');
-        artwork.alt = '';
-        artwork.loading = 'lazy';
-        artwork.decoding = 'async';
-        artwork.addEventListener('load', () => card.classList.add('has-artwork'), { once: true });
-        artwork.addEventListener('error', () => artwork.remove(), { once: true });
-        artwork.src = url.href;
-        card.append(artwork);
-      }
+      if (url.protocol === 'https:') addArtwork(card, url.href);
     }
     const date = element(event.dateKey ? 'time' : 'div', event.date);
     if (event.dateKey) date.dateTime = event.dateKey;
