@@ -12,8 +12,9 @@ function openEventImageUpload() {
   const ui = SpreadsheetApp.getUi();
   const sheet = SpreadsheetApp.getActiveSheet();
   const range = sheet.getActiveRange();
-  if (sheet.getName() !== 'event' || !range || range.getNumRows() !== 1 || range.getRow() < 2) {
-    ui.alert('event タブで、画像を登録するイベントの行を1行選んでください。');
+  if (sheet.getName() !== 'event' || !range || range.getRow() < 2 ||
+      range.getNumRows() !== 1 || range.getColumn() !== 8 || range.getNumColumns() !== 1) {
+    ui.alert('event タブで、画像を登録したい行のH列「ここでイベント画像を挿入」を選んでください。');
     return;
   }
   const row = range.getRow();
