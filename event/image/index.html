@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>イベント画像を登録 | CS4W</title>
+  <link rel="icon" href="../../favicon.ico">
+  <style>
+    :root { color-scheme: dark; font: 1rem/1.6 system-ui, sans-serif; background: #0f0f1c; color: #eeeaf7; }
+    * { box-sizing: border-box; }
+    main { width: min(100% - 2rem, 32rem); margin: 3rem auto; }
+    h1 { line-height: 1.25; font-size: 1.7rem; }
+    .panel { padding: 1.15rem; border: 1px solid #423953; border-radius: .75rem; background: #1c172a; }
+    label { display: block; margin-bottom: .5rem; font-weight: 600; }
+    input, textarea { width: 100%; font: inherit; }
+    #preview { display: block; max-width: 100%; max-height: 14rem; margin-top: 1rem; border-radius: .35rem; }
+    #preview[hidden] { display: none; }
+    #copy { display: block; width: 100%; min-height: 44px; margin-top: 1rem; border: 0; border-radius: .35rem; background: #55d8be; color: #0f0f1c; font: inherit; font-weight: 700; }
+    #copy:disabled { opacity: .45; }
+    #status { min-height: 1.6em; }
+    a { color: #79ebd2; }
+  </style>
+  <script defer src="upload.js"></script>
+</head>
+<body>
+  <main>
+    <h1>イベント画像を登録</h1>
+    <p>画像を選んで「画像コードをコピー」を押し、スプレッドシートの <strong id="destination">対象行のG列</strong> に貼り付けてください。</p>
+    <div class="panel">
+      <label for="file">画像ファイル</label>
+      <input id="file" type="file" accept="image/*">
+      <img id="preview" alt="登録する画像のプレビュー" hidden>
+      <button id="copy" type="button" disabled>画像コードをコピー</button>
+      <div id="manual" hidden>
+        <label for="image-code">このコードをすべてコピー</label>
+        <textarea id="image-code" rows="3" readonly></textarea>
+      </div>
+      <p id="status" role="status"></p>
+      <a id="sheet" href="https://docs.google.com/spreadsheets/d/1B4lkpP5sUHA7XnI4-Orve5SvtkxcfXrd86LOz9RR8bI/edit#gid=1126202601">スプレッドシートに戻る</a>
+    </div>
+  </main>
+</body>
+</html>
