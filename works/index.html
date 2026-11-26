@@ -70,15 +70,13 @@ nav::after{content:"";position:absolute;bottom:-3px;left:3.5rem;right:3.5rem;hei
 .ph-sub{font-family:"Shippori Mincho",serif;font-size:0.8rem;letter-spacing:0.42em;color:var(--muted);margin:0;}
 .ph-count{font-family:"Raleway",sans-serif;font-weight:300;font-size:0.66rem;letter-spacing:0.2em;color:var(--muted);margin-bottom:0;}
 .ph-count em{color:var(--violet);font-style:normal;}
-.filter-bar{position:sticky;top:62px;z-index:200;transition:top 0.3s ease;background:rgba(15,15,28,0.95);backdrop-filter:blur(16px);border-bottom:1px solid var(--line);padding:0.65rem 3.5rem;display:flex;align-items:center;gap:0.6rem;flex-wrap:wrap;}
-.filter-btn{font-family:"Raleway",sans-serif;font-weight:300;font-style:italic;font-size:0.64rem;letter-spacing:0.18em;text-transform:uppercase;padding:0.28rem 0.85rem;border:1px solid var(--line);color:var(--muted);background:transparent;cursor:pointer;transition:all 0.25s;}
-.filter-btn:hover,.filter-btn.active{border-color:var(--violet);color:var(--violet);background:rgba(184,159,255,0.06);}
-.sort-controls{display:flex;align-items:center;gap:0.35rem;margin-left:0.5rem;padding-left:0.8rem;border-left:1px solid var(--line);}
+.sort-bar{position:sticky;top:62px;z-index:200;transition:top 0.3s ease;background:rgba(15,15,28,0.95);backdrop-filter:blur(16px);border-bottom:1px solid var(--line);padding:0.65rem 3.5rem;display:flex;align-items:center;gap:0.6rem;}
+.sort-controls{display:flex;flex:none;align-items:center;gap:0.45rem;}
 .sort-label{font-family:"Raleway",sans-serif;font-weight:300;font-size:0.56rem;letter-spacing:0.16em;color:var(--muted);}
-.sort-btn{font-family:"Shippori Mincho",serif;font-size:0.62rem;letter-spacing:0.08em;padding:0.28rem 0.7rem;border:1px solid var(--line);color:var(--muted);background:transparent;cursor:pointer;transition:all 0.25s;}
+.sort-btn{flex:none;white-space:nowrap;writing-mode:horizontal-tb;font-family:"Shippori Mincho",serif;font-size:0.62rem;letter-spacing:0.08em;padding:0.28rem 0.7rem;border:1px solid var(--line);color:var(--muted);background:transparent;cursor:pointer;transition:all 0.25s;}
 .sort-btn:hover,.sort-btn.active{border-color:var(--teal);color:var(--teal);background:rgba(77,232,194,0.06);}
-.filter-count{font-family:"Raleway",sans-serif;font-weight:300;font-size:0.6rem;letter-spacing:0.15em;color:var(--muted);margin-left:auto;}
-.filter-count em{color:var(--violet);font-style:normal;}
+.works-count{font-family:"Raleway",sans-serif;font-weight:300;font-size:0.6rem;letter-spacing:0.15em;color:var(--muted);margin-left:auto;white-space:nowrap;}
+.works-count em{color:var(--violet);font-style:normal;}
 .works-main{position:relative;z-index:1;padding:0 3.5rem 100px;max-width:1300px;margin:0 auto;}
 #worksGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);}
 .wcard{background:var(--bg);display:flex;flex-direction:column;position:relative;overflow:hidden;transition:background 0.3s;}
@@ -135,7 +133,6 @@ footer{position:relative;z-index:1;padding-bottom:calc(1.5rem + 36px);padding:1.
   nav{padding:1rem 1.2rem;}nav::after{left:1.2rem;right:1.2rem;}
   .nav-links{gap:1rem;}.nav-links a{font-size:0.6rem;letter-spacing:0.13em;}
   .page-header,.works-main{padding-left:1.2rem;padding-right:1.2rem;}
-  .filter-bar{padding:0.6rem 1.2rem;top:58px;}
   #worksGrid{grid-template-columns:repeat(2,1fr);}
 }
 
@@ -155,7 +152,7 @@ footer{position:relative;z-index:1;padding-bottom:calc(1.5rem + 36px);padding:1.
 nav{transition:padding 0.3s ease,background 0.3s ease,box-shadow 0.3s ease;}
 nav.scrolled{background:rgba(10,10,20,0.97);box-shadow:0 2px 20px rgba(0,0,0,0.45);}
 nav.scrolled .nav-links a{padding-top:0.7rem;padding-bottom:0.7rem;}
-body:has(nav.scrolled) .filter-bar{top:35px;}
+body:has(nav.scrolled) .sort-bar{top:35px;}
 
 
 /* ナビアクティブ */
@@ -275,19 +272,19 @@ img{background:rgba(184,159,255,0.05);}
 }
 
 @media(max-width:700px){
-  .filter-bar{
+  .sort-bar{
     position:fixed!important;top:auto!important;bottom:32px!important;
     left:0!important;right:0!important;z-index:250!important;
-    padding:0.5rem 0.8rem!important;gap:0.4rem!important;
-    flex-wrap:nowrap!important;overflow-x:auto!important;
+    padding:0.4rem 0.8rem!important;
+    justify-content:safe center;overflow-x:auto;
     border-bottom:1px solid rgba(184,159,255,0.13)!important;
     border-top:1px solid rgba(184,159,255,0.13)!important;
     background:rgba(10,10,20,0.97)!important;backdrop-filter:blur(20px)!important;
     scrollbar-width:none!important;
   }
-  .filter-bar::-webkit-scrollbar{display:none;}
-  .filter-btn{flex-shrink:0!important;min-height:36px!important;}
-  .filter-count{display:none!important;}
+  .sort-bar::-webkit-scrollbar{display:none;}
+  .sort-btn{min-height:40px;font-size:0.75rem;}
+  .works-count{display:none;}
   .works-main{padding-bottom:96px!important;}
 }
 
@@ -734,16 +731,13 @@ body{ padding-bottom:36px; }
   <p class="ph-sub reveal" style="--delay:120ms">Works &amp; Contributions</p>
   <p class="ph-count reveal" style="--delay:160ms">Total <em>23</em> tracks</p>
 </div>
-<div class="filter-bar">
-  <button class="filter-btn active" onclick="filterWorks('all',this)">All</button>
-  <button class="filter-btn" onclick="filterWorks('music_game',this)">音楽ゲーム</button>
-  <button class="filter-btn" onclick="filterWorks('commission',this)">楽曲提供</button>
-  <div class="sort-controls" aria-label="表示順">
+<div class="sort-bar">
+  <div class="sort-controls" role="group" aria-label="表示順">
     <span class="sort-label">SORT</span>
-    <button class="sort-btn active" type="button" onclick="sortWorks('desc',this)">新しい順</button>
-    <button class="sort-btn" type="button" onclick="sortWorks('asc',this)">古い順</button>
+    <button class="sort-btn active" type="button" data-sort="desc" aria-pressed="true" onclick="sortWorks(this.dataset.sort)">新しい順</button>
+    <button class="sort-btn" type="button" data-sort="asc" aria-pressed="false" onclick="sortWorks(this.dataset.sort)">古い順</button>
   </div>
-  <span class="filter-count" id="filterCount">全 <em>23</em> 曲</span>
+  <span class="works-count" id="filterCount">全 <em>23</em> 曲</span>
 </div>
 <div class="works-main">
   <div id="worksGrid">
@@ -1073,52 +1067,20 @@ if(document.documentElement.getAttribute('data-sheet-texts') === 'loading'){
 }else{
   initRevealAnimations();
 }
-/* 作品カードも見出しと同じスクロール演出で表示する */
-function filterWorks(type, btn) {
-  document.querySelectorAll('.filter-btn').forEach(function(b){ b.classList.remove('active'); });
-  btn.classList.add('active');
-  var grid = document.getElementById('worksGrid');
-  var pool = document.getElementById('wc-pool');
-  if (!pool) {
-    pool = document.createElement('div');
-    pool.id = 'wc-pool';
-    pool.setAttribute('style','display:none;');
-    grid.parentNode.insertBefore(pool, grid.nextSibling);
-  }
-  var all = Array.from(grid.querySelectorAll('.wcard'))
-            .concat(Array.from(pool.querySelectorAll('.wcard')));
-  var shown = 0;
-  all.forEach(function(card){
-    // inline styleリセット
-    card.style.opacity = '';
-    card.style.transform = '';
-    card.style.transition = '';
-    var tags = card.dataset.tags || '';
-    var show = (type === 'all') || tags.includes(type);
-    if (show) { grid.appendChild(card); shown++; }
-    else       { pool.appendChild(card); }
-  });
-  var badge = document.getElementById('filterCount');
-  if (badge) badge.innerHTML = type==='all'
-    ? '全 <em>'+all.length+'</em> 曲'
-    : '<em>'+shown+'</em> / '+all.length+' 曲';
-  sortWorks(window.worksSortDirection || 'desc');
-}
-
-window.worksSortDirection = 'desc';
-function sortWorks(direction, btn) {
+function sortWorks(direction) {
   window.worksSortDirection = direction === 'desc' ? 'desc' : 'asc';
-  document.querySelectorAll('.sort-btn').forEach(function(b){ b.classList.toggle('active', b === btn || (!btn && b.getAttribute('onclick').includes("'"+window.worksSortDirection+"'"))); });
-  var grid = document.getElementById('worksGrid');
-  var pool = document.getElementById('wc-pool');
-  [grid, pool].forEach(function(container){
-    if (!container) return;
-    Array.from(container.querySelectorAll('.wcard')).sort(function(a,b){
-      var ad = ((a.dataset.workDate || (a.querySelector('.wcard-date') || {}).textContent || '') + '').replace(/\D/g,'');
-      var bd = ((b.dataset.workDate || (b.querySelector('.wcard-date') || {}).textContent || '') + '').replace(/\D/g,'');
-      return window.worksSortDirection === 'desc' ? bd.localeCompare(ad) : ad.localeCompare(bd);
-    }).forEach(function(card){ container.appendChild(card); });
+  document.querySelectorAll('.sort-btn').forEach(function(button){
+    var isActive = button.dataset.sort === window.worksSortDirection;
+    button.classList.toggle('active', isActive);
+    button.setAttribute('aria-pressed', String(isActive));
   });
+  var grid = document.getElementById('worksGrid');
+  if (!grid) return;
+  Array.from(grid.querySelectorAll('.wcard')).sort(function(a,b){
+    var ad = ((a.dataset.workDate || (a.querySelector('.wcard-date') || {}).textContent || '') + '').replace(/\D/g,'');
+    var bd = ((b.dataset.workDate || (b.querySelector('.wcard-date') || {}).textContent || '') + '').replace(/\D/g,'');
+    return window.worksSortDirection === 'desc' ? bd.localeCompare(ad) : ad.localeCompare(bd);
+  }).forEach(function(card){ grid.appendChild(card); });
 }
 sortWorks('desc');
 
