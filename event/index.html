@@ -124,7 +124,15 @@
     .event-card time { padding-top: .35em; color: var(--violet); font: 500 .88rem "Raleway", sans-serif; letter-spacing: .1em; }
     .event-card h2 { margin: 0; font-size: clamp(1.35rem, 3vw, 1.85rem); }
     .event-card p { margin: .5rem 0 0; line-height: 1.7; white-space: pre-wrap; }
-    .event-card a { display: inline-block; margin-top: .8rem; color: var(--teal); }
+    .event-details { display: inline-block; margin-top: .8rem; color: var(--teal); }
+    .event-details::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+    }
+    .event-card:focus-within { outline: 2px solid var(--teal); outline-offset: 3px; }
+    .event-details:focus-visible { outline: none; }
     .event-card, #event-status { overflow-wrap: anywhere; }
     .venue, #event-status, footer { color: var(--muted); }
     footer { padding: 1.5rem 3.5rem; border-top: 1px solid var(--line); font-size: .85rem; }
@@ -147,7 +155,7 @@
       .event-artwork { transition: none; }
     }
   </style>
-  <script defer src="events.js?v=2"></script>
+  <script defer src="events.js?v=3"></script>
 </head>
 <body>
   <video class="page-video" data-src="../haikei_mp4.mp4" muted loop playsinline aria-hidden="true"></video>

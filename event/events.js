@@ -109,8 +109,9 @@
     if (URL.canParse(event.url)) {
       const url = new URL(event.url);
       if (url.protocol === 'https:' || url.protocol === 'http:') {
-        const link = element('a', 'イベント詳細');
+        const link = element('a', 'イベント詳細', 'event-details');
         link.href = url.href;
+        link.setAttribute('aria-label', event.name + 'のイベント詳細');
         details.append(link);
       }
     }
