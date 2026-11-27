@@ -98,8 +98,31 @@
       text-transform: uppercase;
     }
     h1 { margin: 0; font-size: clamp(2rem, 4.5vw, 3.5rem); font-weight: 600; letter-spacing: .09em; }
-    .events { margin-top: 2rem; }
-    #event-list { display: grid; gap: 1rem; }
+    .events { margin-top: 1.65rem; }
+    .event-year-controls { margin-bottom: 1.75rem; }
+    .event-year-controls label { margin-right: .65rem; color: var(--ghost); font-size: .85rem; }
+    .event-year-controls select {
+      min-height: 44px;
+      max-width: 100%;
+      padding: .45rem .7rem;
+      border: 1px solid var(--line);
+      border-radius: .25rem;
+      background: #171426;
+      color: var(--ghost);
+      font: inherit;
+    }
+    .event-year-controls select:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+    #event-list { display: grid; gap: 2.4rem; }
+    .event-year-heading {
+      margin: 0 0 .85rem;
+      padding-bottom: .55rem;
+      border-bottom: 1px solid var(--line);
+      color: var(--violet);
+      font-size: clamp(1.25rem, 3vw, 1.65rem);
+      font-weight: 600;
+      letter-spacing: .09em;
+    }
+    .event-year-cards { display: grid; gap: 1rem; }
     .event-card {
       position: relative;
       isolation: isolate;
@@ -136,8 +159,8 @@
     @media (hover: hover) {
       .event-card:hover .event-artwork { filter: brightness(1); }
     }
-    .event-card time { padding-top: .35em; color: var(--violet); font: 500 .88rem "Raleway", sans-serif; letter-spacing: .1em; }
-    .event-card h2 { margin: 0; font-size: clamp(1.35rem, 3vw, 1.85rem); }
+    .event-date { padding-top: .35em; color: var(--violet); font: 500 .88rem "Raleway", sans-serif; letter-spacing: .1em; }
+    .event-card h3 { margin: 0; font-size: clamp(1.35rem, 3vw, 1.85rem); }
     .event-card p { margin: .5rem 0 0; line-height: 1.7; white-space: pre-wrap; }
     .event-details { display: inline-block; margin-top: .8rem; color: var(--teal); }
     .event-details::after {
@@ -158,6 +181,7 @@
       .nav-links { flex-wrap: wrap; justify-content: center; gap: 0 .9rem; }
       .nav-links a { min-height: 40px; font-size: .62rem; letter-spacing: .1em; }
       main { padding: 3rem 1.2rem 4rem; }
+      #event-list { gap: 1.8rem; }
       .event-card { grid-template-columns: 1fr; }
       .event-card.has-artwork::before {
         background: linear-gradient(90deg, rgba(15, 15, 28, .9), rgba(15, 15, 28, .58));
@@ -170,7 +194,7 @@
       .event-artwork { transition: none; }
     }
   </style>
-  <script defer src="events.js?v=4"></script>
+  <script defer src="events.js?v=5"></script>
 </head>
 <body>
   <div class="bg-video-wrap" aria-hidden="true">
@@ -193,6 +217,12 @@
       <h1>イベント出演</h1>
     </header>
     <div class="events" id="events">
+      <div class="event-year-controls" id="event-year-controls" hidden>
+        <label for="event-year">開催年</label>
+        <select id="event-year" aria-controls="event-list">
+          <option value="">すべての年</option>
+        </select>
+      </div>
       <p id="event-status" role="status">出演情報を読み込んでいます…</p>
       <div id="event-list"></div>
     </div>

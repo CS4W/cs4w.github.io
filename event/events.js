@@ -5,6 +5,8 @@
   const csvUrl = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vR0vsq56OBCKUC-Xjpc32-SBASQVBh2FzqEAAJ-z5WtqN6C-O0qW_WbseEz6iSqBkSPhavNN8c_zxJp/pub?gid=461325405&single=true&output=csv&range=O1:U';
   const list = document.getElementById('event-list');
   const status = document.getElementById('event-status');
+  const yearFilter = document.getElementById('event-year');
+  const yearControls = document.getElementById('event-year-controls');
   const sheetImageId = /^sheet-image:[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/;
   const artworkObserver = new IntersectionObserver(entries => {
     entries.filter(entry => entry.isIntersecting).forEach(entry => {
@@ -67,6 +69,21 @@
     return rows;
   }
 
+  function sortableDate(date) {
+    const normalized = date.replace(/[\/年月]/g, '-').replace(/[-日]$/, '');
+    const match = /^(\d{4})(?:-(\d{1,2})(?:-(\d{1,2}))?)?$/.exec(normalized);
+    if (!match || match[1] === '0000') return '';
+    const [, year, month, day] = match;
+    if (!month) return year;
+    if (Number(month) < 1 || Number(month) > 12) return '';
+    const yearMonth = year + '-' + month.padStart(2, '0');
+    if (!day) return yearMonth;
+    const dateKey = yearMonth + '-' + day.padStart(2, '0');
+    const parsed = new Date(dateKey + 'T00:00:00Z');
+    return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === dateKey
+      ? dateKey : '';
+  }
+
   function readEvents(csv) {
     const [header = [], ...rows] = parseCsv(csv.replace(/^\uFEFF/, ''));
     const columns = ['visible', 'date', 'name', 'venue', 'description', 'url']
@@ -77,7 +94,7 @@
     return rows.map((row, index) => {
       const [visible, date, name, venue, description, url] =
         columns.map(index => (row[index] || '').trim());
-      const dateKey = /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : '';
+      const dateKey = sortableDate(date);
       const imageUrl = (row[imageColumn] || '').trim();
       return { visible, date, dateKey, name, venue, description, url, imageUrl, sheetRow: index + 2 };
     }).filter(event => event.visible.toLowerCase() === 'true' && event.name)
@@ -131,11 +148,12 @@
       const url = new URL(event.imageUrl);
       if (url.protocol === 'https:') addArtwork(card, url.href);
     }
-    const date = element(event.dateKey ? 'time' : 'div', event.date);
-    if (event.dateKey) date.dateTime = event.dateKey;
+    const hasMachineDate = event.dateKey.length >= 7;
+    const date = element(hasMachineDate ? 'time' : 'div', event.date, 'event-date');
+    if (hasMachineDate) date.dateTime = event.dateKey;
     if (!event.date) date.setAttribute('aria-hidden', 'true');
     const details = element('div');
-    details.append(element('h2', event.name));
+    details.append(element('h3', event.name));
     if (event.venue) details.append(element('p', event.venue, 'venue'));
     if (event.description) details.append(element('p', event.description));
     if (URL.canParse(event.url)) {
@@ -151,6 +169,34 @@
     return card;
   }
 
+  function showEventsByYear(events) {
+    const groups = new Map();
+    for (const event of events) {
+      const year = event.dateKey.slice(0, 4) || 'undated';
+      if (!groups.has(year)) {
+        const label = year === 'undated' ? '開催年未設定' : year + '年';
+        const section = element('section', '', 'event-year-group');
+        const heading = element('h2', label, 'event-year-heading');
+        heading.id = 'events-' + year;
+        section.setAttribute('aria-labelledby', heading.id);
+        const cards = element('div', '', 'event-year-cards');
+        section.append(heading, cards);
+        groups.set(year, { section, cards });
+        yearFilter.add(new Option(label, year));
+      }
+      groups.get(year).cards.append(eventCard(event));
+    }
+
+    list.replaceChildren(...Array.from(groups.values(), group => group.section));
+    yearControls.hidden = groups.size === 0;
+    yearFilter.addEventListener('change', () => {
+      const selected = yearFilter.value;
+      for (const [year, group] of groups) {
+        group.section.hidden = Boolean(selected && year !== selected);
+      }
+    });
+  }
+
   async function loadEvents() {
     const url = new URL(csvUrl);
     url.searchParams.set('_', Date.now());
@@ -158,7 +204,7 @@
       const response = await fetch(url, { cache: 'no-store', signal: AbortSignal.timeout(8000) });
       if (!response.ok) throw new Error('Event CSV returned HTTP ' + response.status);
       const events = readEvents(await response.text());
-      list.replaceChildren(...events.map(eventCard));
+      showEventsByYear(events);
       status.hidden = events.length > 0;
       if (!events.length) status.textContent = '掲載中のイベント出演情報はありません。';
     } catch (error) {
