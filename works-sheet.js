@@ -41,13 +41,6 @@
     return !/^(false|0|off|no|非表示)$/.test(flag);
   }
 
-  function category(row){
-    var raw=value(row,['分類','category','type']).toLowerCase();
-    if(raw==='音楽ゲーム'||raw==='ゲーム'||raw==='music_game'||raw==='game')return 'music_game';
-    if(raw==='楽曲提供'||raw==='commission'||raw==='provide')return 'commission';
-    return raw.replace(/\s+/g,'_');
-  }
-
   function youtubeId(url){
     var match=String(url||'').match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([\w-]{6,})/i);
     return match?match[1]:'';
@@ -71,7 +64,6 @@
     var platform=value(row,['掲載先・収録先','platform']);
     var subtitle=value(row,['補足','subtitle','note']);
     var description=value(row,['説明','description']);
-    var tag=category(row);
     var ytId=youtubeId(link);
     var spotify=spotifyEmbed(link);
     var media='';
@@ -89,17 +81,15 @@
       media='<a href="'+esc(link||'#')+'" target="_blank" rel="noopener" class="wcard-no-yt"><span class="wcard-year">'+esc(date.slice(0,4))+'</span><span class="wcard-search">↗</span></a>';
     }
 
-    var tagHtml=tag==='music_game'?'<span class="wcard-tag tag-game">音楽ゲーム</span>':
-      tag==='commission'?'<span class="wcard-tag tag-comm">楽曲提供</span>':'';
     var longClass=title.length>34?' wcard-title-long':'';
-    return '<div class="wcard reveal works-sheet-item" data-tags="'+esc(tag)+'" data-work-date="'+esc(date)+'" style="--delay:'+(index%4)*70+'ms">'+
+    return '<div class="wcard reveal works-sheet-item" data-work-date="'+esc(date)+'" style="--delay:'+(index%4)*70+'ms">'+
       '<div class="wcard-media">'+media+'</div><div class="wcard-info">'+
       '<span class="wcard-date">'+esc(date)+'</span><h3 class="wcard-title'+longClass+'" title="'+esc(title)+'">'+esc(title)+'</h3>'+
       (collab?'<p class="wcard-collab">'+esc(collab)+'</p>':'')+
       (platform?'<p class="wcard-plat">'+esc(platform)+'</p>':'')+
       (subtitle?'<p class="wcard-sub">'+esc(subtitle)+'</p>':'')+
       (description?'<p class="wcard-desc">'+esc(description)+'</p>':'')+
-      '<div class="wcard-tags">'+tagHtml+'</div></div></div>';
+      '</div></div>';
   }
 
   function applyItems(rows){
