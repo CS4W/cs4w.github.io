@@ -1078,7 +1078,7 @@ body{ padding-bottom:36px; }
 </footer>
 
 <script src="../tracks.js?live=1"></script>
-<script src="../discography-tags.js"></script>
+<script src="../discography-tags.js?v=2"></script>
 <script>
 /* ── Reveal ── */
 function initRevealAnimations(){
@@ -2006,7 +2006,17 @@ document.addEventListener('keydown',function(event){
   }
 });
 
-window.addEventListener('load',function(){mpUpdateModeButton();openTrackFromURL();});
+window.addEventListener('load',function(){
+  mpUpdateModeButton();
+  var requestedId=new URL(location.href).searchParams.get('track');
+  if(!requestedId)return;
+  if(getTrackById(requestedId))openTrackFromURL();
+  else if(window.CS4W_DISCOGRAPHY_TAGS_PROMISE){
+    window.CS4W_DISCOGRAPHY_TAGS_PROMISE.then(function(){
+      if(!MP.ytId)openTrackFromURL();
+    });
+  }
+});
 
 </script>
 
